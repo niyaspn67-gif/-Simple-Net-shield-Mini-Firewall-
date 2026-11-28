@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETSHIELD // Mini Firewall & IP Defense</title>
+    <!-- Modern Cyber Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Custom Cyber Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/animations.css">
+</head>
+<body class="cyber-theme">
+    <!-- App Layout Wrapper -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M12 8v4"/>
+                        <path d="M12 16h.01"/>
+                    </svg>
+                    <div class="brand-text">
+                        <span class="brand-name">NET<span class="highlight">SHIELD</span></span>
+                        <span class="brand-tag">v{{ app_version }} // DEFENSE OS</span>
+                    </div>
+                </div>
+
+                <!-- Operating Mode Indicator Badge -->
+                <div class="mode-badge-wrapper" id="global-mode-card">
+                    <div class="pulse-indicator" id="mode-pulse"></div>
+                    <div class="mode-info">
+                        <span class="mode-label">ENGINE MODE</span>
+                        <span class="mode-value" id="current-mode-display">SIMULATION</span>
+                    </div>
+                    <button class="btn-mode-quick" id="btn-quick-switch-mode" title="Toggle Operating Mode">
+                        SWITCH
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="blocklist">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    <span>IP Blocklist</span>
+                    <span class="nav-counter" id="nav-block-count">0</span>
+                </button>
+                <button class="nav-item" data-view="rules">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <span>Firewall Rules</span>
+                </button>
+                <button class="nav-item" data-view="simulator">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                    <span>Traffic Simulator</span>
+                    <span class="live-dot" title="Live Traffic"></span>
+                </button>
+                <button class="nav-item" data-view="logs">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>Security Logs</span>
+                </button>
+                <button class="nav-item" data-view="whitelist">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    <span>Whitelist</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>System Settings</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Status -->
+            <div class="sidebar-footer">
+                <div class="sys-badge">
+                    <span class="badge-dot" id="admin-status-dot"></span>
+                    <span id="admin-status-text">Standard Privileges</span>
+                </div>
+                <div class="sys-info-sub">Host: Windows Defender API</div>
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW CONTAINER -->
+        <main class="main-content">
+            
+            <!-- TOP BAR -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-toggle" id="btn-sidebar-toggle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="view-title" id="current-view-title">Cybersecurity Dashboard</h1>
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="btn btn-secondary" id="btn-trigger-sync" title="Sync with Windows Firewall">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        <span>Sync Rules</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-open-block-modal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Block IP Address</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW 1: DASHBOARD -->
+            <section class="view-panel active" id="view-dashboard">
+                
+                <!-- KPI METRIC CARDS -->
+                <div class="kpi-grid">
+                    <div class="kpi-card cyber-card border-cyan">
+                        <div class="kpi-header">
+                            <span class="kpi-label">ACTIVE BLOCKED IPS</span>
+                            <span class="kpi-icon icon-cyan">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value" id="kpi-blocked-ips">0</span>
+                            <span class="kpi-trend positive">Enforcing Rules</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card cyber-card border-blue">
+                        <div class="kpi-header">
+                            <span class="kpi-label">INTERCEPTED PACKETS</span>
+                            <span class="kpi-icon icon-blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value" id="kpi-packet-drops">0</span>
+                            <span class="kpi-trend">Packets Dropped</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card cyber-card border-red">
+                        <div class="kpi-header">
+                            <span class="kpi-label">CRITICAL THREATS</span>
+                            <span class="kpi-icon icon-red">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value" id="kpi-critical-threats">0</span>
+                            <span class="kpi-trend negative">High Priority</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card cyber-card border-purple">
+                        <div class="kpi-header">
+                            <span class="kpi-label">TOTAL AUDIT EVENTS</span>
+                            <span class="kpi-icon icon-purple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-body">
+                            <span class="kpi-value" id="kpi-total-events">0</span>
+                            <span class="kpi-trend">Logs Recorded</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FIREWALL PROFILE STATUS BAR -->
+                <div class="cyber-card profile-status-banner">
+                    <div class="profile-banner-left">
+                        <div class="radar-dot"></div>
+                        <div>
+                            <h4>WINDOWS DEFENDER FIREWALL STATUS</h4>
+                            <p id="firewall-engine-name">Loading engine telemetry...</p>
+                        </div>
+                    </div>
+                    <div class="profile-chips" id="profile-chips-container">
+                        <div class="profile-chip on">
+                            <span class="chip-name">DOMAIN</span>
+                            <span class="chip-state" id="state-domain">ACTIVE</span>
+                        </div>
+                        <div class="profile-chip on">
+                            <span class="chip-name">PRIVATE</span>
+                            <span class="chip-state" id="state-private">ACTIVE</span>
+                        </div>
+                        <div class="profile-chip on">
+                            <span class="chip-name">PUBLIC</span>
+                            <span class="chip-state" id="state-public">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW -->
+                <div class="dashboard-grid">
+                    <!-- Threat Severity Chart -->
+                    <div class="cyber-card chart-card">
+                        <div class="card-header">
+                            <h3>Threat Level Severity Breakdown</h3>
+                            <span class="badge badge-info">Live Heuristics</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-severity"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Attack Vector Distribution -->
+                    <div class="cyber-card chart-card">
+                        <div class="card-header">
+                            <h3>Top Intercepted Attack Vectors</h3>
+                            <span class="badge badge-cyan">Signatures</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-vectors"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK ACTIONS & RECENT ALERTS -->
+                <div class="dashboard-grid-bottom">
+                    <!-- Quick Block IP Mini Form -->
+                    <div class="cyber-card">
+                        <div class="card-header">
+                            <h3>Quick IP Containment</h3>
+                            <span class="badge badge-cyan">Fast Action</span>
+                        </div>
+                        <form id="form-quick-block" class="quick-block-form">
+                            <div class="form-group">
+                                <label for="quick-ip">TARGET IP / CIDR</label>
+                                <input type="text" id="quick-ip" class="form-control mono" placeholder="e.g. 198.51.100.75" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="quick-threat">SEVERITY</label>
+                                    <select id="quick-threat" class="form-control">
+                                        <option value="Critical">Critical</option>
+                                        <option value="High" selected>High</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="quick-direction">DIRECTION</label>
+                                    <select id="quick-direction" class="form-control">
+                                        <option value="inbound" selected>Inbound</option>
+                                        <option value="outbound">Outbound</option>
+                                        <option value="both">Both (In & Out)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-reason">INCIDENT REASON</label>
+                                <input type="text" id="quick-reason" class="form-control" placeholder="e.g. Suspicious automated SSH probe">
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-block">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><polygon points="12 2 2 7 12 12 22 7 12 2"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+                                <span>Immediate IP Containment</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Live Security Alert Stream -->
+                    <div class="cyber-card">
+                        <div class="card-header">
+                            <h3>Real-Time Security Event Stream</h3>
+                            <button class="btn-text" id="btn-view-all-logs">View All Logs &rarr;</button>
+                        </div>
+                        <div class="alerts-feed" id="dashboard-recent-alerts">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- VIEW 2: IP BLOCKLIST -->
+            <section class="view-panel" id="view-blocklist">
+                <div class="table-container cyber-card">
+                    <div class="table-toolbar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="filter-block-search" placeholder="Search IP, threat vector, or reason...">
+                        </div>
+                        <div class="filters-group">
+                            <select id="filter-block-threat" class="filter-select">
+                                <option value="all">All Severities</option>
+                                <option value="Critical">Critical</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                            <select id="filter-block-dir" class="filter-select">
+                                <option value="all">All Directions</option>
+                                <option value="inbound">Inbound</option>
+                                <option value="outbound">Outbound</option>
+                                <option value="both">Both</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" id="btn-refresh-blocklist">Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="responsive-table-wrapper">
+                        <table class="cyber-table" id="table-blocklist">
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>Direction</th>
+                                    <th>Port/Proto</th>
+                                    <th>Severity</th>
+                                    <th>Attack Vector</th>
+                                    <th>Drops</th>
+                                    <th>Mode</th>
+                                    <th>Date Added</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blocklist-tbody">
+                                <tr><td colspan="9" class="text-center">Loading Blocklist...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: FIREWALL RULES -->
+            <section class="view-panel" id="view-rules">
+                <div class="table-container cyber-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Active Windows Firewall Rules Registry</h3>
+                            <p class="subtitle">Enforced rules matching NETSHIELD identifier prefix.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-sync-rules-page">Force Re-Sync</button>
+                    </div>
+                    <div class="responsive-table-wrapper">
+                        <table class="cyber-table">
+                            <thead>
+                                <tr>
+                                    <th>Rule Name</th>
+                                    <th>Direction</th>
+                                    <th>Action</th>
+                                    <th>Remote Target IP</th>
+                                    <th>Protocol</th>
+                                    <th>Local Port</th>
+                                    <th>Engine Mode</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rules-tbody">
+                                <tr><td colspan="8" class="text-center">Loading Rules...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: TRAFFIC SIMULATOR -->
+            <section class="view-panel" id="view-simulator">
+                <div class="sim-banner cyber-card">
+                    <div class="sim-banner-info">
+                        <h3>Simulated Network Packet Stream & Intrusion Detector</h3>
+                        <p>Simulates real-world suspicious incoming packets against active firewall rules. When auto-defense is enabled, dangerous threats are autonomously blocked.</p>
+                    </div>
+                    <div class="sim-controls">
+                        <button class="btn btn-primary" id="btn-fire-test-packet">Send Test Packet</button>
+                        <button class="btn btn-secondary" id="btn-toggle-sim-stream">Pause Stream</button>
+                    </div>
+                </div>
+
+                <div class="sim-layout">
+                    <!-- Live Waterfall Table -->
+                    <div class="cyber-card sim-table-card">
+                        <div class="card-header">
+                            <h4>Real-Time Packet Stream Waterfall</h4>
+                            <span class="badge badge-info" id="sim-status-label">Stream: Active</span>
+                        </div>
+                        <div class="responsive-table-wrapper">
+                            <table class="cyber-table" id="table-sim-traffic">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Source IP</th>
+                                        <th>Target</th>
+                                        <th>Port/Proto</th>
+                                        <th>Location</th>
+                                        <th>Threat Score</th>
+                                        <th>Firewall Decision</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="traffic-tbody">
+                                    <tr><td colspan="7" class="text-center">Awaiting incoming network telemetry...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: SECURITY AUDIT LOGS -->
+            <section class="view-panel" id="view-logs">
+                <div class="table-container cyber-card">
+                    <div class="table-toolbar">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="filter-log-search" placeholder="Search logs by IP, action or details...">
+                        </div>
+                        <div class="filters-group">
+                            <select id="filter-log-severity" class="filter-select">
+                                <option value="all">All Severities</option>
+                                <option value="CRITICAL">Critical</option>
+                                <option value="ALERT">Alert</option>
+                                <option value="WARNING">Warning</option>
+                                <option value="INFO">Info</option>
+                            </select>
+                            <select id="filter-log-action" class="filter-select">
+                                <option value="all">All Actions</option>
+                                <option value="BLOCK_IP">BLOCK_IP</option>
+                                <option value="UNBLOCK_IP">UNBLOCK_IP</option>
+                                <option value="PACKET_DROP">PACKET_DROP</option>
+                                <option value="MODE_CHANGE">MODE_CHANGE</option>
+                                <option value="THREAT_DETECTED">THREAT_DETECTED</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" id="btn-export-logs-csv">Export CSV</button>
+                            <button class="btn btn-secondary btn-sm" id="btn-export-logs-json">Export JSON</button>
+                            <button class="btn btn-danger btn-sm" id="btn-clear-logs">Clear Logs</button>
+                        </div>
+                    </div>
+
+                    <div class="responsive-table-wrapper">
+                        <table class="cyber-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Severity</th>
+                                    <th>Action</th>
+                                    <th>Source IP</th>
+                                    <th>Port/Proto</th>
+                                    <th>Details</th>
+                                    <th>Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <tr><td colspan="7" class="text-center">Loading audit log entries...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: PROTECTED WHITELIST -->
+            <section class="view-panel" id="view-whitelist">
+                <div class="table-container cyber-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Protected Whitelist Directory</h3>
+                            <p class="subtitle">IP addresses and networks that are protected from accidental blocking (Localhost, Gateway, DNS, Trust).</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btn-open-whitelist-modal">Add Protected IP</button>
+                    </div>
+
+                    <div class="responsive-table-wrapper">
+                        <table class="cyber-table">
+                            <thead>
+                                <tr>
+                                    <th>IP Address / Network</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="whitelist-tbody">
+                                <tr><td colspan="5" class="text-center">Loading whitelist entries...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: SYSTEM SETTINGS -->
+            <section class="view-panel" id="view-settings">
+                <div class="settings-grid">
+                    
+                    <!-- Operating Mode Card -->
+                    <div class="cyber-card">
+                        <div class="card-header">
+                            <h3>Firewall Operating Mode Switch</h3>
+                            <span class="badge" id="settings-mode-badge">SIMULATION</span>
+                        </div>
+                        <div class="settings-body">
+                            <p class="settings-desc">Choose between zero-risk safe sandbox simulation and real Windows Defender Firewall enforcement.</p>
+                            
+                            <div class="mode-options-container">
+                                <label class="mode-radio-box" id="mode-box-sim">
+                                    <input type="radio" name="operating_mode_radio" value="simulation" checked>
+                                    <div class="mode-radio-content">
+                                        <h4>Simulation Mode (Safe Mode)</h4>
+                                        <p>Emulates packet dropping, threat detection, and rule enforcement in NetShield's internal database. <strong>Never modifies Windows Defender Firewall.</strong> Recommended for testing.</p>
+                                    </div>
+                                </label>
+
+                                <label class="mode-radio-box" id="mode-box-real">
+                                    <input type="radio" name="operating_mode_radio" value="real">
+                                    <div class="mode-radio-content">
+                                        <h4>Real Firewall Mode (Windows Defender)</h4>
+                                        <p>Creates, modifies, and deletes authentic Windows Defender Firewall inbound and outbound blocking rules using native Windows `netsh` APIs. <strong>Requires Administrator privileges.</strong></p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="admin-notice-box" id="admin-notice">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                <span id="admin-notice-text">Administrator status verification pending...</span>
+                            </div>
+
+                            <button class="btn btn-primary" id="btn-save-mode-setting">Apply Mode Change</button>
+                        </div>
+                    </div>
+
+                    <!-- Autonomous Defense Config -->
+                    <div class="cyber-card">
+                        <div class="card-header">
+                            <h3>Automated Threat Response</h3>
+                            <span class="badge badge-cyan">Active Defense</span>
+                        </div>
+                        <div class="settings-body">
+                            <div class="setting-toggle-row">
+                                <div>
+                                    <h4>Autonomous IP Containment</h4>
+                                    <p class="subtitle">Automatically block incoming IP addresses that exceed a threat score threshold of 88/100.</p>
+                                </div>
+                                <label class="cyber-switch">
+                                    <input type="checkbox" id="setting-auto-defense" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-toggle-row">
+                                <div>
+                                    <h4>Audio Alert Notification</h4>
+                                    <p class="subtitle">Play subtle cybersecurity alert frequency when high-risk intrusion is detected.</p>
+                                </div>
+                                <label class="cyber-switch">
+                                    <input type="checkbox" id="setting-sound-alerts" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Environment & Diagnostics -->
+                    <div class="cyber-card full-width">
+                        <div class="card-header">
+                            <h3>Environment & Diagnostics</h3>
+                            <span class="badge badge-info">Windows 10 / 11 Native</span>
+                        </div>
+                        <div class="diagnostics-grid">
+                            <div class="diag-item">
+                                <span class="diag-label">Application</span>
+                                <span class="diag-value">NETSHIELD Mini Firewall v{{ app_version }}</span>
+                            </div>
+                            <div class="diag-item">
+                                <span class="diag-label">Framework</span>
+                                <span class="diag-value">Python Flask & SQLite3</span>
+                            </div>
+                            <div class="diag-item">
+                                <span class="diag-label">Target OS</span>
+                                <span class="diag-value">Microsoft Windows (NT 10.0+)</span>
+                            </div>
+                            <div class="diag-item">
+                                <span class="diag-label">Firewall API</span>
+                                <span class="diag-value">Windows Advanced Firewall (netsh advfirewall)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL 1: ADD BLOCK IP MODAL -->
+    <div class="cyber-modal" id="modal-block-ip">
+        <div class="modal-dialog">
+            <div class="modal-content cyber-card">
+                <div class="modal-header">
+                    <h3>Contain / Block IP Address</h3>
+                    <button class="btn-close-modal" data-close="modal-block-ip">&times;</button>
+                </div>
+                <form id="form-modal-block">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="modal-ip">IP Address or CIDR Subnet <span class="req">*</span></label>
+                            <input type="text" id="modal-ip" class="form-control mono" placeholder="e.g. 198.51.100.12 or 192.168.1.0/24" required>
+                            <span class="field-hint">Supports IPv4, IPv6, and CIDR subnet blocks.</span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modal-direction">Traffic Direction</label>
+                                <select id="modal-direction" class="form-control">
+                                    <option value="inbound" selected>Inbound (Block Incoming)</option>
+                                    <option value="outbound">Outbound (Block Outgoing)</option>
+                                    <option value="both">Both Directions</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-severity">Threat Severity</label>
+                                <select id="modal-severity" class="form-control">
+                                    <option value="Critical">Critical Severity</option>
+                                    <option value="High" selected>High Severity</option>
+                                    <option value="Medium">Medium Severity</option>
+                                    <option value="Low">Low Severity</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modal-protocol">Protocol</label>
+                                <select id="modal-protocol" class="form-control">
+                                    <option value="ANY" selected>ANY Protocol</option>
+                                    <option value="TCP">TCP</option>
+                                    <option value="UDP">UDP</option>
+                                    <option value="ICMP">ICMP (Ping)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-port">Port Number</label>
+                                <input type="text" id="modal-port" class="form-control mono" placeholder="ANY or e.g. 3389, 445" value="ANY">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-attack-type">Attack Category / Vector</label>
+                            <select id="modal-attack-type" class="form-control">
+                                <option value="Manual Block" selected>Manual Security Containment</option>
+                                <option value="Port Scan / Reconnaissance">Port Scan / Reconnaissance</option>
+                                <option value="RDP / SSH Brute Force">RDP / SSH Brute Force</option>
+                                <option value="Malware C2 Communication">Malware C2 Communication</option>
+                                <option value="SMB Exploitation Probe">SMB Exploitation Probe</option>
+                                <option value="DDoS Flood">DDoS Flood</option>
+                                <option value="SQL Injection / Web Exploit">SQL Injection / Web Exploit</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-reason">Reason / Security Notes</label>
+                            <textarea id="modal-reason" class="form-control" rows="2" placeholder="Document investigation findings or automated incident details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-close="modal-block-ip">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Apply Containment Rule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD WHITELIST MODAL -->
+    <div class="cyber-modal" id="modal-add-whitelist">
+        <div class="modal-dialog">
+            <div class="modal-content cyber-card">
+                <div class="modal-header">
+                    <h3>Add Protected Whitelist Entry</h3>
+                    <button class="btn-close-modal" data-close="modal-add-whitelist">&times;</button>
+                </div>
+                <form id="form-modal-whitelist">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="wl-ip">IP Address or Subnet <span class="req">*</span></label>
+                            <input type="text" id="wl-ip" class="form-control mono" placeholder="e.g. 192.168.1.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wl-desc">Description</label>
+                            <input type="text" id="wl-desc" class="form-control" placeholder="e.g. Local Gateway Router">
+                        </div>
+                        <div class="form-group">
+                            <label for="wl-category">Category</label>
+                            <select id="wl-category" class="form-control">
+                                <option value="custom">Custom Safe IP</option>
+                                <option value="gateway">Local Gateway</option>
+                                <option value="dns">DNS Server</option>
+                                <option value="corporate">Internal Subnet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-close="modal-add-whitelist">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Whitelist Entry</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: IP INSPECT MODAL -->
+    <div class="cyber-modal" id="modal-inspect-ip">
+        <div class="modal-dialog">
+            <div class="modal-content cyber-card">
+                <div class="modal-header">
+                    <h3>IP Threat Intelligence Dossier</h3>
+                    <button class="btn-close-modal" data-close="modal-inspect-ip">&times;</button>
+                </div>
+                <div class="modal-body" id="inspect-modal-body">
+                    <div class="loading-spinner"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="modal-inspect-ip">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Application JavaScript Bundles -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/blocklist.js"></script>
+    <script src="/static/js/rules.js"></script>
+    <script src="/static/js/logs.js"></script>
+    <script src="/static/js/simulator.js"></script>
+    <script src="/static/js/settings.js"></script>
+</body>
+</html>
