@@ -228,3 +228,4 @@ netsh advfirewall firewall show rule name=all | Select-String -Pattern "NETSHIEL
 
 ## License & Author
 Created for Windows Cybersecurity Operations. NETSHIELD v1.0.0.
+"# -Simple-Net-shield-Mini-Firewall-" 
